@@ -1,3 +1,4 @@
+import { BUILT_IN_PRESETS } from './presets';
 import { generatePureSvgString, generateRasterQrBlob } from './qrEngine';
 import { evaluateQrDiagnostics } from './standards';
 import type {
@@ -218,6 +219,15 @@ export function applyInitialUrlParams(search: string): void {
     });
   }
 
+  const presetId = params.get('preset');
+  if (presetId) {
+    const allPresets = [...BUILT_IN_PRESETS, ...store.customPresets];
+    const matched = allPresets.find((item) => item.id === presetId);
+    if (matched) {
+      store.applyDesignPreset(matched);
+    }
+  }
+
   if (targetTab) {
     store.setActiveTab(targetTab);
   }
@@ -280,12 +290,10 @@ export function initQRToolBridge(): void {
     },
 
     applyPreset: (presetId: string) => {
-      const preset = useQRStore
-        .getState()
-        .customPresets.find((item) => item.id === presetId);
+      const allPresets = [...BUILT_IN_PRESETS, ...useQRStore.getState().customPresets];
+      const preset = allPresets.find((item) => item.id === presetId);
       if (!preset) return false;
-      useQRStore.getState().updateStyle(preset.style);
-      useQRStore.getState().updateFrame(preset.frame);
+      useQRStore.getState().applyDesignPreset(preset);
       return true;
     },
   };

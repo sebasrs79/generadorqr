@@ -1,5 +1,12 @@
 import QRCodeStyling, { type Options } from 'qr-code-styling';
 import {
+  composeFramedSvg,
+  composedSvgToRasterBlob,
+  renderComposedSvgToCanvas,
+  resolveEffectiveLogoDataUrl,
+  type ComposedSvgMetrics,
+} from './frameComposer';
+import {
   calculateQuietZonePx,
   estimateQrVersion,
   getUtf8ByteLength,
@@ -14,6 +21,7 @@ export interface BuildQrOptionsOverride {
   size?: number;
   type?: 'canvas' | 'svg';
   forceOpaqueBg?: boolean;
+  resolvedLogoDataUrl?: string;
 }
 
 export function buildQRCodeStylingOptions(
@@ -59,13 +67,17 @@ export function buildQRCodeStylingOptions(
         ? '#ffffff'
         : state.style.bgColor;
 
+  const logoImage =
+    override.resolvedLogoDataUrl ??
+    (state.logo.active && state.logo.dataUrl ? state.logo.dataUrl : undefined);
+
   const options: Options = {
     width: size,
     height: size,
     type: override.type ?? 'canvas',
     data: payload,
     margin: marginPx,
-    image: state.logo.active && state.logo.dataUrl ? state.logo.dataUrl : undefined,
+    image: logoImage,
     dotsOptions,
     backgroundOptions: {
       color: bgColor,
@@ -92,32 +104,6 @@ export function buildQRCodeStylingOptions(
   return options;
 }
 
-export class QRPreviewRenderer {
-  private instance: QRCodeStyling | null = null;
-  private mountedContainer: HTMLElement | null = null;
-
-  public render(container: HTMLElement, state: QRProjectState): void {
-    const options = buildQRCodeStylingOptions(state, {
-      size: PREVIEW_SIZE_PX,
-      type: 'canvas',
-    });
-
-    if (!this.instance || this.mountedContainer !== container) {
-      this.instance = new QRCodeStyling(options);
-      this.mountedContainer = container;
-      container.replaceChildren();
-      this.instance.append(container);
-    } else {
-      this.instance.update(options);
-    }
-  }
-
-  public dispose(): void {
-    this.instance = null;
-    this.mountedContainer = null;
-  }
-}
-
 async function rawDataToBlob(raw: unknown, mimeType: string): Promise<Blob> {
   if (!raw) {
     throw new Error('No se pudo generar el binario del código QR.');
@@ -139,24 +125,69 @@ async function rawDataToBlob(raw: unknown, mimeType: string): Promise<Blob> {
   throw new Error('Formato binario devuelto por QRCodeStyling no soportado.');
 }
 
-export async function generatePureSvgString(state: QRProjectState, size = 1024): Promise<string> {
-  const options = buildQRCodeStylingOptions(state, { size, type: 'svg' });
+async function generateBaseQrSvgString(
+  state: QRProjectState,
+  size: number,
+  forceOpaqueBg = false,
+): Promise<string> {
+  const resolvedLogoDataUrl = await resolveEffectiveLogoDataUrl(state);
+  const options = buildQRCodeStylingOptions(state, {
+    size,
+    type: 'svg',
+    forceOpaqueBg,
+    resolvedLogoDataUrl,
+  });
   const exporter = new QRCodeStyling(options);
   const raw = await exporter.getRawData('svg');
   const blob = await rawDataToBlob(raw, 'image/svg+xml;charset=utf-8');
   return blob.text();
 }
 
+export async function generateComposedSvgMetrics(
+  state: QRProjectState,
+  size = 1024,
+  forceOpaqueBg = false,
+): Promise<ComposedSvgMetrics> {
+  const baseSvg = await generateBaseQrSvgString(state, size, forceOpaqueBg);
+  return composeFramedSvg(baseSvg, state, size, forceOpaqueBg);
+}
+
+/**
+ * Generates the final self-contained vector SVG (including CTA Frame, Quiet Zone,
+ * alpha transparency, and cropped/embedded logo with 0 external links).
+ */
+export async function generatePureSvgString(state: QRProjectState, size = 1024): Promise<string> {
+  const composed = await generateComposedSvgMetrics(state, size, false);
+  return composed.svgString;
+}
+
+/**
+ * Generates raster PNG/WebP/JPEG at high resolution including CTA Frame and logo crop.
+ */
 export async function generateRasterQrBlob(
   state: QRProjectState,
   format: ExportRasterFormat,
   resolution: number,
 ): Promise<{ blob: Blob; fallbackBgApplied: boolean }> {
   const fallbackBgApplied = format === 'jpeg' && state.style.transparentBg;
+
+  if (state.frame.template !== 'none') {
+    const composed = await generateComposedSvgMetrics(state, resolution, fallbackBgApplied);
+    const blob = await composedSvgToRasterBlob(
+      composed,
+      format,
+      resolution,
+      fallbackBgApplied ? '#ffffff' : null,
+    );
+    return { blob, fallbackBgApplied };
+  }
+
+  const resolvedLogoDataUrl = await resolveEffectiveLogoDataUrl(state);
   const options = buildQRCodeStylingOptions(state, {
     size: resolution,
     type: 'canvas',
     forceOpaqueBg: fallbackBgApplied,
+    resolvedLogoDataUrl,
   });
   const exporter = new QRCodeStyling(options);
   const raw = await exporter.getRawData(format);
@@ -175,5 +206,50 @@ export async function generateThumbnailQrBlob(state: QRProjectState): Promise<Bl
     return blob;
   } catch {
     return null;
+  }
+}
+
+export class QRPreviewRenderer {
+  private instance: QRCodeStyling | null = null;
+  private mountedContainer: HTMLElement | null = null;
+  private renderToken = 0;
+
+  public async render(container: HTMLElement, state: QRProjectState): Promise<void> {
+    const currentToken = ++this.renderToken;
+
+    if (state.frame.template !== 'none') {
+      const composed = await generateComposedSvgMetrics(state, PREVIEW_SIZE_PX, false);
+      if (currentToken !== this.renderToken) return;
+      const canvas = await renderComposedSvgToCanvas(composed, PREVIEW_SIZE_PX, null);
+      if (currentToken !== this.renderToken) return;
+      this.instance = null;
+      this.mountedContainer = container;
+      container.replaceChildren(canvas);
+      return;
+    }
+
+    const resolvedLogoDataUrl = await resolveEffectiveLogoDataUrl(state);
+    if (currentToken !== this.renderToken) return;
+
+    const options = buildQRCodeStylingOptions(state, {
+      size: PREVIEW_SIZE_PX,
+      type: 'canvas',
+      resolvedLogoDataUrl,
+    });
+
+    if (!this.instance || this.mountedContainer !== container || !container.querySelector('canvas')) {
+      this.instance = new QRCodeStyling(options);
+      this.mountedContainer = container;
+      container.replaceChildren();
+      this.instance.append(container);
+    } else {
+      this.instance.update(options);
+    }
+  }
+
+  public dispose(): void {
+    this.renderToken += 1;
+    this.instance = null;
+    this.mountedContainer = null;
   }
 }

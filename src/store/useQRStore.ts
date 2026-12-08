@@ -61,6 +61,7 @@ export interface QRStoreState {
   ) => void;
   updateStyle: (patch: Partial<QRStyleConfig>, coalesceKey?: string) => void;
   updateFrame: (patch: Partial<QRFrameConfig>, coalesceKey?: string) => void;
+  applyDesignPreset: (preset: DesignPreset) => void;
   updateLogo: (patch: Partial<QRLogoConfig>) => void;
   removeLogo: () => void;
   loadProjectState: (incoming: QRProjectState, recordHistory?: boolean) => void;
@@ -153,6 +154,17 @@ export const useQRStore = create<QRStoreState>((set) => ({
       const next = cloneProject(state.project);
       next.frame = { ...next.frame, ...patch };
       return pushUndoSnapshot(state, next, coalesceKey);
+    }),
+
+  applyDesignPreset: (preset) =>
+    set((state) => {
+      const next = cloneProject(state.project);
+      next.style = { ...next.style, ...preset.style };
+      next.frame = { ...preset.frame };
+      if (next.logo.active) {
+        next.style.errorLevel = 'H';
+      }
+      return pushUndoSnapshot(state, next);
     }),
 
   updateLogo: (patch) =>

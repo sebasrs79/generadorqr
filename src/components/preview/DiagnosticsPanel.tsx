@@ -53,6 +53,20 @@ export function DiagnosticsPanel() {
         </div>
       </div>
 
+      {/* Transparent Alpha Surface Notice */}
+      {project.style.transparentBg && (
+        <div
+          data-testid="transparent-bg-notice"
+          className="rounded-hmi border border-hmi-info/40 bg-sky-500/10 p-3 text-left text-xs text-hmi-info"
+        >
+          <p className="font-bold">Fondo Transparente (Canal Alfa) Activo</p>
+          <p className="mt-0.5 leading-relaxed opacity-90">
+            El contraste final depende de la superficie destino donde se imprima o proyecte el QR.
+            La métrica inferior utiliza blanco (#FFFFFF) como referencia orientativa.
+          </p>
+        </div>
+      )}
+
       {/* Explicit Inverted Polarity Alert (Bug #4 fix) */}
       {diag.isInvertedPolarity && (
         <div
