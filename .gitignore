@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & Vite artifacts
+dist/
+dev-dist/
+.vite/
+
+# Local & Environment files
+*.local
+.env*
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Test coverage
+coverage/
