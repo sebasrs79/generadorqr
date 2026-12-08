@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { Layers, QrCode } from 'lucide-react';
+import { QrCode } from 'lucide-react';
 import { applyInitialUrlParams } from './core/bridge';
 import { assertNever } from './core/types';
+import { BatchWorkspace } from './components/batch/BatchWorkspace';
 import { HistoryPanel } from './components/history/HistoryPanel';
 import { FooterHMI } from './components/layout/FooterHMI';
 import { HeaderHMI } from './components/layout/HeaderHMI';
@@ -59,7 +60,6 @@ function ActivePayloadForm() {
 
 export function App() {
   const activeView = useQRStore((s) => s.activeView);
-  const setActiveView = useQRStore((s) => s.setActiveView);
   const previewSectionRef = useRef<HTMLElement | null>(null);
 
   // Hydrate IndexedDB preferences/history/presets and URL query params once on startup
@@ -86,7 +86,7 @@ export function App() {
     };
   }, []);
 
-  // Global keyboard shortcuts for Undo / Redo (Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z)
+  // Global keyboard shortcuts: Ctrl+Z / Ctrl+Y / Ctrl+S / Ctrl+C (when no text selected)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -96,6 +96,48 @@ export function App() {
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         target?.isContentEditable === true;
+
+      if (key === 's') {
+        e.preventDefault();
+        const store = useQRStore.getState();
+        if (store.activeView === 'editor') {
+          void (async () => {
+            try {
+              await exportQrAndDownload(store.project, store.exportFormat, store.exportResolution);
+              const updated = await archiveStateToHistory(store.project);
+              store.setHistory(updated);
+              store.showToast(
+                `Descarga rápida (${store.exportFormat.toUpperCase()}) completada.`,
+                'success',
+              );
+            } catch {
+              store.showToast('Error en descarga rápida (Ctrl+S).', 'error');
+            }
+          })();
+        }
+        return;
+      }
+
+      if (key === 'c' && !isTextField) {
+        const selectedText = window.getSelection()?.toString() ?? '';
+        const store = useQRStore.getState();
+        if (!selectedText && store.activeView === 'editor') {
+          e.preventDefault();
+          void (async () => {
+            try {
+              const res = await copyQrPngToClipboard(store.project);
+              if (res === 'copied') {
+                store.showToast('QR copiado al portapapeles (Ctrl+C).', 'success');
+              } else {
+                store.showToast('Navegador sin soporte para copiar imagen al portapapeles.', 'warning');
+              }
+            } catch {
+              store.showToast('No se pudo copiar la imagen al portapapeles.', 'error');
+            }
+          })();
+        }
+        return;
+      }
 
       if (key === 'z' && !e.shiftKey && !isTextField) {
         e.preventDefault();
@@ -180,25 +222,7 @@ export function App() {
 
         {activeView === 'scanner' && <ScannerWorkspace />}
 
-        {activeView === 'batch' && (
-          <section className="hmi-card mx-auto max-w-2xl p-8 text-center">
-            <Layers className="mx-auto h-10 w-10 text-hmi-accent" aria-hidden="true" />
-            <h2 className="mt-3 text-lg font-bold text-hmi-primary">
-              Modo Lote (CSV → ZIP) — Programado para Hito 4
-            </h2>
-            <p className="mt-2 text-sm text-hmi-secondary">
-              La generación masiva en Web Worker, protección anti-CSV Injection y exportación PDF
-              vectorial se implementarán en el Hito 4.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveView('editor')}
-              className="hmi-interactive mt-5 inline-flex min-h-touch cursor-pointer items-center justify-center rounded-hmi bg-hmi-accent px-5 text-sm font-bold text-white hover:bg-hmi-accent-hover"
-            >
-              Volver al Editor Studio
-            </button>
-          </section>
-        )}
+        {activeView === 'batch' && <BatchWorkspace />}
       </main>
 
       <FooterHMI />

@@ -14,11 +14,10 @@ import { ThemeToggle } from './ThemeToggle';
 const VIEW_ITEMS: ReadonlyArray<{
   id: AppView;
   label: string;
-  badge?: string;
 }> = [
   { id: 'editor', label: 'Editor Studio' },
   { id: 'scanner', label: 'Escanear / Clonar' },
-  { id: 'batch', label: 'Modo Lote', badge: 'Hito 4' },
+  { id: 'batch', label: 'Modo Lote' },
 ];
 
 export function HeaderHMI() {
@@ -112,17 +111,6 @@ export function HeaderHMI() {
                   {item.id === 'scanner' && <ScanLine className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   {item.id === 'batch' && <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span>{item.label}</span>
-                  {item.badge && (
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'border border-hmi-border bg-hmi-surface text-hmi-muted'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
                 </button>
               );
             })}

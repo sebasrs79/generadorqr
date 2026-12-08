@@ -130,17 +130,17 @@ description: "Executable milestone-ordered task list for Generador de Códigos Q
 
 **Independent Test**: Generar un lote de 5+ QRs desde CSV (incluyendo vector de inyección de nombre) descargando `.zip` no vacío, generar PDFs vectoriales no vacíos en los 3 modos, verificar Service Worker + Manifest PWA + metadatos OG absolutos + `.github/workflows/deploy.yml`, con 0 errores de consola y 0 scroll horizontal.
 
-- [ ] T041 [P] [US4] Implement Batch Web Worker (`PARSE_INPUT` RFC-4180 CSV & line-list parser with CSV Formula Injection detection `= + - @ \t \r`, `BUILD_ZIP` using `JSZip` with real progress updates, manifest CSV neutralization, transferable `ArrayBuffer` output, and `CANCEL` support) per `contracts/workers-protocol.md` in `src/workers/batch.worker.ts` (depends on T009)
-- [ ] T042 [US4] Extend `src/services/exporter.ts` with real vector PDF export via `jspdf` + `svg2pdf.js` (`exportPdfIndividual` exact mm dimensions `20..200mm`, `exportPdfPoster` printable A5/A4 with title + vector QR + human-readable payload summary, `exportPdfStickers` A4 grid `cols×rows` with dashed cut guides) and `shareQrImage` using Web Share API (`navigator.share`)
-- [ ] T043 [US4] Create **Modo Lote (Batch)** workspace UI (CSV file upload + multiline textarea input, content column & filename column selectors, formula-injection warning banner, sanitized preview table with deterministic deduplication, output format/resolution selector, active-style inheritance, live progress bar with cancel button, and `.zip` download trigger) in `src/components/batch/BatchWorkspace.tsx` (depends on T027, T041)
-- [ ] T044 [US4] Extend `src/components/preview/ExportPanel.tsx` with Vector PDF studio modal/section (3 selectable modes: Individual mm, Cartel A5/A4, Planilla Stickers A4 with cut guides toggle) and Web Share API button when supported
-- [ ] T045 [US4] Wire `BatchWorkspace` tab and complete global keyboard shortcuts (`Ctrl+S` download, `Ctrl+C` copy image when no text selection is active, `Ctrl+Z` undo, `Ctrl+Y` redo) in `src/App.tsx`
-- [ ] T046 [P] [US4] Generate local PWA PNG icons (`public/pwa-192x192.png` and `public/pwa-512x512.png` derived from `public/generadorqr.png`) and configure `VitePWA` (`registerType: 'autoUpdate'`, full offline Workbox precache `**/*.{js,css,html,ico,png,svg,webp}`, Spanish manifest metadata, `theme_color: '#090d16'`, `background_color: '#090d16'`) in `vite.config.ts`
-- [ ] T047 [P] [US4] Create GitHub Pages automated deployment workflow building and publishing `dist/` on push to `main` (`actions/checkout`, `actions/setup-node`, `npm ci`, `npx tsc --noEmit`, `npm run build`, `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) in `.github/workflows/deploy.yml`
+- [X] T041 [P] [US4] Implement Batch Web Worker (`PARSE_INPUT` RFC-4180 CSV & line-list parser with CSV Formula Injection detection `= + - @ \t \r`, `BUILD_ZIP` using `JSZip` with real progress updates, manifest CSV neutralization, transferable `ArrayBuffer` output, and `CANCEL` support) per `contracts/workers-protocol.md` in `src/workers/batch.worker.ts` (depends on T009)
+- [X] T042 [US4] Extend `src/services/exporter.ts` with real vector PDF export via `jspdf` + `svg2pdf.js` (`exportPdfIndividual` exact mm dimensions `20..200mm`, `exportPdfPoster` printable A5/A4 with title + vector QR + human-readable payload summary, `exportPdfStickers` A4 grid `cols×rows` with dashed cut guides) and `shareQrImage` using Web Share API (`navigator.share`)
+- [X] T043 [US4] Create **Modo Lote (Batch)** workspace UI (CSV file upload + multiline textarea input, content column & filename column selectors, formula-injection warning banner, sanitized preview table with deterministic deduplication, output format/resolution selector, active-style inheritance, live progress bar with cancel button, and `.zip` download trigger) in `src/components/batch/BatchWorkspace.tsx` (depends on T027, T041)
+- [X] T044 [US4] Extend `src/components/preview/ExportPanel.tsx` with Vector PDF studio modal/section (3 selectable modes: Individual mm, Cartel A5/A4, Planilla Stickers A4 with cut guides toggle) and Web Share API button when supported
+- [X] T045 [US4] Wire `BatchWorkspace` tab and complete global keyboard shortcuts (`Ctrl+S` download, `Ctrl+C` copy image when no text selection is active, `Ctrl+Z` undo, `Ctrl+Y` redo) in `src/App.tsx`
+- [X] T046 [P] [US4] Generate local PWA PNG icons (`public/pwa-192x192.png` and `public/pwa-512x512.png` derived from `public/generadorqr.png`) and configure `VitePWA` (`registerType: 'autoUpdate'`, full offline Workbox precache `**/*.{js,css,html,ico,png,svg,webp}`, Spanish manifest metadata, `theme_color: '#090d16'`, `background_color: '#090d16'`) in `vite.config.ts`
+- [X] T047 [P] [US4] Create GitHub Pages automated deployment workflow building and publishing `dist/` on push to `main` (`actions/checkout`, `actions/setup-node`, `npm ci`, `npx tsc --noEmit`, `npm run build`, `actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) in `.github/workflows/deploy.yml`
 
 ### Hito 4 Verification Gate (Mandatory before Final Polish)
 
-- [ ] T048 [US4] Execute Hito 4 Build Gate (`npx tsc --noEmit`, `npm run build`), run MCP `playwright` + `chrome-devtools` production audit against `npm run preview` (Batch 5+ QRs -> non-empty `.zip` with sanitized names, non-empty vector PDFs across all 3 modes, PWA manifest & Service Worker active, absolute OG tags to `https://sebasrs79.github.io/generadorqr/`, 0 console errors, 0 failed requests, 0 horizontal scroll at `1440×900` & `390×844`), save verified state in `agentmemory`, and PAUSE for user confirmation
+- [X] T048 [US4] Execute Hito 4 Build Gate (`npx tsc --noEmit`, `npm run build`), run MCP `playwright` + `chrome-devtools` production audit against `npm run preview` (Batch 5+ QRs -> non-empty `.zip` with sanitized names, non-empty vector PDFs across all 3 modes, PWA manifest & Service Worker active, absolute OG tags to `https://sebasrs79.github.io/generadorqr/`, 0 console errors, 0 failed requests, 0 horizontal scroll at `1440×900` & `390×844`), save verified state in `agentmemory`, and PAUSE for user confirmation
 
 **Checkpoint (Hito 4)**: Suite completa de producción lista para commit `feat(hito-4): ...`.
 
@@ -150,9 +150,9 @@ description: "Executable milestone-ordered task list for Generador de Códigos Q
 
 **Purpose**: Revisión final transversal tras aprobación de los 4 hitos (sin modificar arquitectura ni añadir dependencias).
 
-- [ ] T049 [P] Audit final accessibility & HMI ergonomics across Dark and Light themes (contrast `>= 4.5:1`, keyboard focus-visible rings, ARIA labels, `>= 48px` touch targets, `prefers-reduced-motion`) across `src/components/`
-- [ ] T050 [P] Audit bundle output in `dist/` confirming zero external CDN URLs, zero `document.write()`, valid relative asset paths (`base: './'`), and intact `© 2026 Sebastian Raul Saldias` attribution
-- [ ] T051 Run full `specs/001-v3-modular-suite/quickstart.md` verification pass and save final release summary in `agentmemory`
+- [X] T049 [P] Audit final accessibility & HMI ergonomics across Dark and Light themes (contrast `>= 4.5:1`, keyboard focus-visible rings, ARIA labels, `>= 48px` touch targets, `prefers-reduced-motion`) across `src/components/`
+- [X] T050 [P] Audit bundle output in `dist/` confirming zero external CDN URLs, zero `document.write()`, valid relative asset paths (`base: './'`), and intact `© 2026 Sebastian Raul Saldias` attribution
+- [X] T051 Run full `specs/001-v3-modular-suite/quickstart.md` verification pass and save final release summary in `agentmemory`
 
 ---
 
