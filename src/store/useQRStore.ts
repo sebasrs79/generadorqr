@@ -52,6 +52,18 @@ export interface QRStoreState {
   toast: ToastMessage | null;
   history: HistoryRecord[];
   customPresets: DesignPreset[];
+  opticalVerification: {
+    status: 'idle' | 'verifying' | 'verified' | 'failed';
+    decodedText: string | null;
+    durationMs: number | null;
+    errorMessage: string | null;
+  };
+  stressTest: {
+    status: 'idle' | 'running' | 'passed' | 'failed';
+    durationMs: number | null;
+    message: string | null;
+  };
+  stressTestTriggerCount: number;
 
   setActiveTab: (tab: PayloadTabId) => void;
   updateTabData: <K extends PayloadTabId>(
@@ -78,6 +90,9 @@ export interface QRStoreState {
   dismissToast: () => void;
   setHistory: (records: HistoryRecord[]) => void;
   setCustomPresets: (presets: DesignPreset[]) => void;
+  setOpticalVerification: (next: QRStoreState['opticalVerification']) => void;
+  setStressTest: (next: QRStoreState['stressTest']) => void;
+  requestStressTest: () => void;
 }
 
 function pushUndoSnapshot(
@@ -119,6 +134,18 @@ export const useQRStore = create<QRStoreState>((set) => ({
   toast: null,
   history: [],
   customPresets: [],
+  opticalVerification: {
+    status: 'idle',
+    decodedText: null,
+    durationMs: null,
+    errorMessage: null,
+  },
+  stressTest: {
+    status: 'idle',
+    durationMs: null,
+    message: null,
+  },
+  stressTestTriggerCount: 0,
 
   setActiveTab: (tab) =>
     set((state) => {
@@ -269,4 +296,15 @@ export const useQRStore = create<QRStoreState>((set) => ({
   dismissToast: () => set({ toast: null }),
   setHistory: (history) => set({ history }),
   setCustomPresets: (customPresets) => set({ customPresets }),
+  setOpticalVerification: (opticalVerification) => set({ opticalVerification }),
+  setStressTest: (stressTest) => set({ stressTest }),
+  requestStressTest: () =>
+    set((state) => ({
+      stressTestTriggerCount: state.stressTestTriggerCount + 1,
+      stressTest: {
+        status: 'running',
+        durationMs: null,
+        message: 'Ejecutando desenfoque 3×3 y reducción de contraste (55%)...',
+      },
+    })),
 }));

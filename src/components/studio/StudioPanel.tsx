@@ -72,10 +72,10 @@ export function StudioPanel() {
   const updateStyle = useQRStore((s) => s.updateStyle);
 
   const [openDots, setOpenDots] = useState(true);
-  const [openCorners, setOpenCorners] = useState(true);
-  const [openFrame, setOpenFrame] = useState(true);
-  const [openLogo, setOpenLogo] = useState(true);
-  const [openIso, setOpenIso] = useState(true);
+  const [openCorners, setOpenCorners] = useState(false);
+  const [openFrame, setOpenFrame] = useState(false);
+  const [openLogo, setOpenLogo] = useState(false);
+  const [openIso, setOpenIso] = useState(false);
 
   return (
     <div className="space-y-3">

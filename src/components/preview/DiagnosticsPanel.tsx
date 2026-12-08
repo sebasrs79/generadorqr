@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { AlertTriangle, CheckCircle2, Ruler, ShieldAlert } from 'lucide-react';
 import { evaluateQrDiagnostics } from '../../core/standards';
 import { useQRStore } from '../../store/useQRStore';
+import { OpticalVerifierBadge } from './OpticalVerifierBadge';
 
 export function DiagnosticsPanel() {
   const project = useQRStore((s) => s.project);
@@ -52,6 +53,9 @@ export function DiagnosticsPanel() {
           </div>
         </div>
       </div>
+
+      {/* Real-Time Optical Verification Worker (jsQR + Stress Test) */}
+      <OpticalVerifierBadge />
 
       {/* Transparent Alpha Surface Notice */}
       {project.style.transparentBg && (

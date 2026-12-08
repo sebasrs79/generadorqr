@@ -31,11 +31,11 @@ export function PayloadTabs() {
   const setActiveTab = useQRStore((s) => s.setActiveTab);
 
   return (
-    <div className="w-full overflow-x-auto no-scrollbar pb-1">
+    <div className="w-full overflow-x-auto no-scrollbar pb-1 md:overflow-visible">
       <div
         role="tablist"
         aria-label="Tipos de contenido QR"
-        className="inline-flex min-w-max gap-1.5 rounded-hmi border border-hmi-border bg-hmi-elevated p-1.5"
+        className="inline-flex min-w-max gap-1.5 rounded-hmi border border-hmi-border bg-hmi-elevated p-1.5 md:flex md:w-full md:min-w-0 md:flex-wrap"
       >
         {TAB_DEFINITIONS.map(({ id, label, Icon }) => {
           const isActive = activeTab === id;

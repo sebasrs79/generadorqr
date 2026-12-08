@@ -61,27 +61,29 @@ export function DotsGradientSection() {
           >
             Color de Puntos de Matriz (Independiente)
           </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <input
-              id="picker-dot-color"
-              type="color"
-              aria-label="Selector visual color de puntos"
-              value={style.dotColor}
-              onChange={(e) => updateStyle({ dotColor: e.target.value }, 'style:dotColor')}
-              className="h-12 w-12 shrink-0 cursor-pointer rounded-lg border border-hmi-border bg-transparent p-0.5"
-            />
-            <input
-              id="hex-dot-color"
-              type="text"
-              maxLength={7}
-              value={style.dotColor.toUpperCase()}
-              onChange={(e) => {
-                if (isSafeHexColor(e.target.value)) {
-                  updateStyle({ dotColor: e.target.value.toLowerCase() }, 'style:dotColor');
-                }
-              }}
-              className="hmi-input w-32 font-mono uppercase tabular-nums"
-            />
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <input
+                id="picker-dot-color"
+                type="color"
+                aria-label="Selector visual color de puntos"
+                value={style.dotColor}
+                onChange={(e) => updateStyle({ dotColor: e.target.value }, 'style:dotColor')}
+                className="h-12 w-12 shrink-0 cursor-pointer rounded-lg border border-hmi-border bg-transparent p-0.5"
+              />
+              <input
+                id="hex-dot-color"
+                type="text"
+                maxLength={7}
+                value={style.dotColor.toUpperCase()}
+                onChange={(e) => {
+                  if (isSafeHexColor(e.target.value)) {
+                    updateStyle({ dotColor: e.target.value.toLowerCase() }, 'style:dotColor');
+                  }
+                }}
+                className="hmi-input w-36 font-mono uppercase tabular-nums"
+              />
+            </div>
             <div className="flex flex-wrap gap-2">
               {DOT_SWATCHES.map((swatch) => (
                 <button

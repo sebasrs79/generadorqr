@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Layers, QrCode, ScanLine } from 'lucide-react';
+import { Layers, QrCode } from 'lucide-react';
 import { applyInitialUrlParams } from './core/bridge';
 import { assertNever } from './core/types';
 import { HistoryPanel } from './components/history/HistoryPanel';
@@ -19,6 +19,7 @@ import { WifiForm } from './components/payloads/WifiForm';
 import { DiagnosticsPanel } from './components/preview/DiagnosticsPanel';
 import { ExportPanel } from './components/preview/ExportPanel';
 import { LivePreview } from './components/preview/LivePreview';
+import { ScannerWorkspace } from './components/scanner/ScannerWorkspace';
 import { StudioPanel } from './components/studio/StudioPanel';
 import {
   archiveStateToHistory,
@@ -177,25 +178,7 @@ export function App() {
           </div>
         )}
 
-        {activeView === 'scanner' && (
-          <section className="hmi-card mx-auto max-w-2xl p-8 text-center">
-            <ScanLine className="mx-auto h-10 w-10 text-hmi-accent" aria-hidden="true" />
-            <h2 className="mt-3 text-lg font-bold text-hmi-primary">
-              Escanear / Clonar QR — Programado para Hito 3
-            </h2>
-            <p className="mt-2 text-sm text-hmi-secondary">
-              Esta vista incorporará decodificación desde archivo, portapapeles (Ctrl+V) y cámara
-              con sanitización AppSec e importación directa al editor en el Hito 3.
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveView('editor')}
-              className="hmi-interactive mt-5 inline-flex min-h-touch cursor-pointer items-center justify-center rounded-hmi bg-hmi-accent px-5 text-sm font-bold text-white hover:bg-hmi-accent-hover"
-            >
-              Volver al Editor Studio
-            </button>
-          </section>
-        )}
+        {activeView === 'scanner' && <ScannerWorkspace />}
 
         {activeView === 'batch' && (
           <section className="hmi-card mx-auto max-w-2xl p-8 text-center">

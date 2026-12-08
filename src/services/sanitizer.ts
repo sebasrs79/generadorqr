@@ -185,9 +185,9 @@ export function classifyScannedPayload(
   if (
     lower.startsWith('javascript:') ||
     lower.startsWith('vbscript:') ||
-    lower.startsWith('data:text/html') ||
-    lower.startsWith('data:application/javascript') ||
-    lower.startsWith('file:')
+    lower.startsWith('data:') ||
+    lower.startsWith('file:') ||
+    lower.startsWith('blob:')
   ) {
     const scheme = lower.split(':')[0] ?? 'unknown';
     return {
@@ -196,7 +196,33 @@ export function classifyScannedPayload(
       parsedFields: { url: { text: rawText } },
       scheme,
       riskLevel: 'danger',
-      riskReason: `Esquema potencialmente malicioso detectado (${scheme}:). Contenido bloqueado para ejecución y mostrado solo como texto plano.`,
+      riskReason: `Esquema potencialmente malicioso detectado (${scheme}:). Contenido bloqueado para ejecución y mostrado solo como texto plano seguro.`,
+      source,
+      timestamp,
+    };
+  }
+
+  if (trimmed.toUpperCase().startsWith('TRANSFERENCIA BANCARIA')) {
+    const getBankLine = (label: string): string => {
+      const re = new RegExp(`^${label}:\\s*(.*)$`, 'im');
+      return re.exec(trimmed)?.[1]?.trim() ?? '';
+    };
+    return {
+      rawText,
+      detectedTab: 'bank',
+      parsedFields: {
+        bank: {
+          alias: getBankLine('Alias'),
+          cbu: (getBankLine('CBU') || getBankLine('CVU') || getBankLine('CBU/CVU')).replace(/\D/g, '').slice(0, 22),
+          titular: getBankLine('Titular'),
+          cuit: getBankLine('CUIT/CUIL/DNI'),
+          entity: getBankLine('Entidad'),
+          paymentLink: getBankLine('Link de Pago'),
+        },
+      },
+      scheme: 'text',
+      riskLevel: 'safe',
+      riskReason: null,
       source,
       timestamp,
     };

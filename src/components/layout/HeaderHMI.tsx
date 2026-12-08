@@ -17,7 +17,7 @@ const VIEW_ITEMS: ReadonlyArray<{
   badge?: string;
 }> = [
   { id: 'editor', label: 'Editor Studio' },
-  { id: 'scanner', label: 'Escanear / Clonar', badge: 'Hito 3' },
+  { id: 'scanner', label: 'Escanear / Clonar' },
   { id: 'batch', label: 'Modo Lote', badge: 'Hito 4' },
 ];
 

@@ -157,27 +157,29 @@ export function CornersBackgroundSection() {
             >
               Color de Fondo Sólido
             </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                id="picker-bg-color"
-                type="color"
-                aria-label="Selector visual color de fondo"
-                value={style.bgColor}
-                onChange={(e) => updateStyle({ bgColor: e.target.value }, 'style:bgColor')}
-                className="h-12 w-12 shrink-0 cursor-pointer rounded-lg border border-hmi-border bg-transparent p-0.5"
-              />
-              <input
-                id="hex-bg-color"
-                type="text"
-                maxLength={7}
-                value={style.bgColor.toUpperCase()}
-                onChange={(e) => {
-                  if (isSafeHexColor(e.target.value)) {
-                    updateStyle({ bgColor: e.target.value.toLowerCase() }, 'style:bgColor');
-                  }
-                }}
-                className="hmi-input w-32 font-mono uppercase tabular-nums"
-              />
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-2">
+                <input
+                  id="picker-bg-color"
+                  type="color"
+                  aria-label="Selector visual color de fondo"
+                  value={style.bgColor}
+                  onChange={(e) => updateStyle({ bgColor: e.target.value }, 'style:bgColor')}
+                  className="h-12 w-12 shrink-0 cursor-pointer rounded-lg border border-hmi-border bg-transparent p-0.5"
+                />
+                <input
+                  id="hex-bg-color"
+                  type="text"
+                  maxLength={7}
+                  value={style.bgColor.toUpperCase()}
+                  onChange={(e) => {
+                    if (isSafeHexColor(e.target.value)) {
+                      updateStyle({ bgColor: e.target.value.toLowerCase() }, 'style:bgColor');
+                    }
+                  }}
+                  className="hmi-input w-36 font-mono uppercase tabular-nums"
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 {BG_SWATCHES.map((swatch) => (
                   <button
