@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   HMI & ERGONOMIC DESIGN SYSTEM (ISA-101 / ISO 9241-110 / WCAG >= 4.5:1)
+   Dark mode is default; Light mode activated via html.light
+   ========================================================================== */
+:root,
+html.dark {
+  color-scheme: dark;
+  --bg-base: #090d16;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #1a2234;
+  --bg-surface-subtle: #242f46;
+  --border-subtle: #2d3748;
+  --border-focus: #6366f1;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #4338ca;
+
+  --semantic-success: #10b981;
+  --semantic-warning: #f59e0b;
+  --semantic-error: #ef4444;
+  --semantic-info: #38bdf8;
+
+  --checker-a: #1e293b;
+  --checker-b: #0f172a;
+}
+
+html.light {
+  color-scheme: light;
+  --bg-base: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f8fafc;
+  --bg-surface-subtle: #e2e8f0;
+  --border-subtle: #cbd5e1;
+  --border-focus: #4338ca;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+
+  --accent-primary: #4338ca;
+  --accent-primary-hover: #3730a3;
+
+  --semantic-success: #047857;
+  --semantic-warning: #b45309;
+  --semantic-error: #b91c1c;
+  --semantic-info: #0369a1;
+
+  --checker-a: #e2e8f0;
+  --checker-b: #ffffff;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    touch-action: manipulation;
+  }
+
+  html,
+  body {
+    width: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family:
+      Inter,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+  }
+}
+
+/* Explicit GPU-composited transitions (never transition-all) */
+.hmi-interactive {
+  transition-property: transform, opacity, background-color, border-color, color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hmi-interactive:active {
+  transform: scale(0.97);
+}
+
+.hmi-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+}
+
+.hmi-input {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background-color: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  outline: none;
+  transition-property: border-color, background-color, box-shadow;
+  transition-duration: 150ms;
+}
+
+.hmi-input:focus-visible {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+}
+
+.hmi-input[aria-invalid='true'] {
+  border-color: var(--semantic-error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-checkerboard {
+  background-color: var(--checker-b);
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+/* Hide horizontal scrollbar on tab strips without causing page overflow */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hmi-interactive,
+  .hmi-input {
+    transition-duration: 1ms !important;
+  }
+
+  .hmi-interactive:active {
+    transform: none !important;
+  }
+}
